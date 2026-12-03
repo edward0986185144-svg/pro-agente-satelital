@@ -1,0 +1,17 @@
+# Dependencias de la versión web (PRO.AGENTE)
+#
+# TensorFlow 2.15 exige NumPy < 2. Si tu entorno global ya tiene NumPy 2.x,
+# crea un entorno virtual e instala este archivo dentro de él.
+#
+#   python -m venv .venv --system-site-packages
+#   .venv\Scripts\python.exe -m pip install -r requirements-web.txt
+
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+numpy>=1.23,<2
+tensorflow==2.15.*
+pillow>=10.0
+requests>=2.31
+matplotlib>=3.7
+pydantic>=2,<3

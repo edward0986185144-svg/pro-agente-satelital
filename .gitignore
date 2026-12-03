@@ -1,0 +1,26 @@
+# Entornos virtuales (no subir dependencias instaladas)
+.venv/
+.venv_mac/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Logs y temporales
+*.log
+server.log
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Editores / IDE
+.vscode/
+.idea/
+*.swp

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="text-scale" content="scale" />
+  <meta name="theme-color" content="#060a12" />
+  <title>PRO.AGENTE · Observatorio Satelital</title>
+  <meta name="description" content="Pipeline local de análisis satelital con filtro INT8 y diagnóstico de minería ilegal sin APIs externas." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%23070b14' stroke='%2322d3ee' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%2322d3ee'/%3E%3Cellipse cx='32' cy='32' rx='27' ry='12' fill='none' stroke='%233b82f6' stroke-width='2' transform='rotate(-28 32 32)'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261201-2" />
+</head>
+<body>
+  <a class="skip-link" href="#dashboard">Saltar al panel de análisis</a>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="2" opacity=".35"/>
+          <circle cx="24" cy="24" r="7" fill="currentColor"/>
+          <ellipse cx="24" cy="24" rx="21" ry="9" stroke="currentColor" stroke-width="2" transform="rotate(-28 24 24)" opacity=".8"/>
+          <circle cx="39" cy="12" r="2.5" fill="currentColor"/>
+        </svg>
+      </div>
+      <div>
+        <h1>PRO.AGENTE</h1>
+        <p>Observatorio Satelital · Borde INT8 Local · Minería Ilegal</p>
+      </div>
+    </div>
+    <div class="status" id="status-pill" role="status" title="Estado del modelo INT8">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="status-text">Conectando…</span>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <span class="eyebrow">Centro de control · análisis local</span>
+      <h2 id="hero-title">Tu escena, <span>en detalle</span></h2>
+      <p>
+        Columnas de score con altura real, mapa de zonas sobre tierra y
+        tarjetas con profundidad. Todo el análisis sigue ocurriendo en tu
+        equipo.
+      </p>
+      <ul class="hero-tags" aria-label="Características del pipeline">
+        <li>Filtro INT8 en el borde</li>
+        <li>Escalado selectivo</li>
+        <li>Datos en tu equipo</li>
+      </ul>
+      <div class="hero-actions">
+        <button class="ghost-btn" id="sample-normal" type="button">Escena normal</button>
+        <button class="ghost-btn" id="sample-anomaly" type="button">Escena anomalía</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="layout" id="dashboard">
+    <aside class="panel upload-panel">
+      <div class="panel-head">
+        <h2>Nueva captura</h2>
+        <span class="chip">INT8 · Local</span>
+      </div>
+
+      <label class="dropzone" id="dropzone" for="file-input">
+        <input type="file" id="file-input" accept="image/*" class="visually-hidden" />
+        <div class="dropzone-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M24 32V12m0 0-7 7m7-7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10 30v4a4 4 0 0 0 4 4h20a4 4 0 0 0 4-4v-4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <strong>Arrastra una imagen satelital</strong>
+        <span>o haz clic para seleccionar · JPG, PNG, WEBP · máx. 20 MB</span>
+      </label>
+
+      <div class="preview" id="preview" hidden>
+        <img id="preview-img" alt="Vista previa de la imagen seleccionada" decoding="async" />
+        <div class="preview-meta">
+          <div class="preview-text">
+            <strong id="preview-name">—</strong>
+            <span id="preview-dims">—</span>
+          </div>
+          <button class="icon-btn" id="clear-btn" type="button" title="Quitar imagen" aria-label="Quitar imagen">×</button>
+        </div>
+      </div>
+
+      <div class="settings">
+        <div class="field-row">
+          <label class="field">
+            <span>Cuadrícula</span>
+            <div class="grid-inputs">
+              <input type="number" id="grid-cols" min="1" max="8" value="4" aria-label="Columnas" />
+              <span>×</span>
+              <input type="number" id="grid-rows" min="1" max="8" value="4" aria-label="Filas" />
+            </div>
+          </label>
+
+          <label class="field">
+            <span>Umbral de activación</span>
+            <div class="range-wrap">
+              <input type="range" id="threshold" min="0.05" max="0.95" step="0.05" value="0.55" />
+              <output id="threshold-value" for="threshold">0.55</output>
+            </div>
+          </label>
+        </div>
+
+        <button class="primary-btn" id="analyze-btn" type="button" disabled>
+          <span class="btn-spinner" hidden></span>
+          <span class="btn-label">Analizar imagen</span>
+        </button>
+
+        <p class="hint">
+          Análisis 100% local sin APIs externas: filtro INT8 y diagnóstico de
+          indicios de minería ilegal en tu equipo.
+        </p>
+      </div>
+    </aside>
+
+    <section class="results" aria-live="polite">
+      <div class="empty-state" id="empty-state">
+        <div class="empty-orbit" aria-hidden="true">
+          <svg viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="44" stroke="currentColor" stroke-width="1.5" opacity=".25"/>
+            <circle cx="60" cy="60" r="30" stroke="currentColor" stroke-width="1.5" opacity=".45" stroke-dasharray="4 6"/>
+            <ellipse cx="60" cy="60" rx="52" ry="20" stroke="currentColor" stroke-width="1.5" transform="rotate(-25 60 60)" opacity=".7"/>
+            <circle cx="60" cy="60" r="7" fill="currentColor"/>
+            <circle cx="101" cy="36" r="3" fill="currentColor"/>
+          </svg>
+        </div>
+        <h2>Sin telemetría todavía</h2>
+        <p>Sube una imagen para calcular latencia, consumo energético y el nivel de amenaza por minería ilegal.</p>
+        <ol class="empty-steps">
+          <li><span aria-hidden="true">1</span> Carga una captura o usa una escena de prueba.</li>
+          <li><span aria-hidden="true">2</span> Ajusta la cuadrícula y el umbral de escalado.</li>
+          <li><span aria-hidden="true">3</span> Analiza y revisa el reporte local.</li>
+        </ol>
+      </div>
+
+      <div class="results-content" id="results-content" hidden>
+        <div class="summary-grid">
+          <article class="panel threat-card" id="threat-card">
+            <div class="threat-head">
+              <span class="eyebrow">Evaluación de riesgo</span>
+              <span class="threat-badge" id="threat-badge">—</span>
+            </div>
+            <h2 id="threat-title">—</h2>
+            <p id="threat-subtitle">—</p>
+
+            <div class="confidence">
+              <div class="ring-wrap">
+                <progress
+                  class="ring"
+                  id="confidence-ring"
+                  max="100"
+                  value="0"
+                  aria-label="Confianza del diagnóstico"
+                >0%</progress>
+                <div class="ring-inner" aria-hidden="true">
+                  <strong id="confidence-value">—</strong>
+                  <span id="confidence-label">Confianza</span>
+                </div>
+              </div>
+              <div class="confidence-meta">
+                <span>Score máximo del borde</span>
+                <strong id="max-score">—</strong>
+                <span>Parches sobre umbral</span>
+                <strong id="triggered-count">—</strong>
+              </div>
+            </div>
+          </article>
+
+          <div class="kpi-grid">
+            <article class="panel kpi">
+              <span class="kpi-label">Latencia p50</span>
+              <strong class="kpi-value" id="kpi-p50">—</strong>
+              <span class="kpi-sub">mediana por parche</span>
+            </article>
+            <article class="panel kpi">
+              <span class="kpi-label">Latencia p95</span>
+              <strong class="kpi-value" id="kpi-p95">—</strong>
+              <span class="kpi-sub">cola de latencia</span>
+            </article>
+            <article class="panel kpi">
+              <span class="kpi-label">Latencia p99</span>
+              <strong class="kpi-value" id="kpi-p99">—</strong>
+              <span class="kpi-sub">peor caso práctico</span>
+            </article>
+            <article class="panel kpi">
+              <span class="kpi-label">Deadline misses</span>
+              <strong class="kpi-value" id="kpi-misses">—</strong>
+              <span class="kpi-sub" id="kpi-deadline">deadline —</span>
+            </article>
+            <article class="panel kpi">
+              <span class="kpi-label">Ahorro energético</span>
+              <strong class="kpi-value" id="kpi-savings">—</strong>
+              <span class="kpi-sub">vs. siempre pesado</span>
+            </article>
+            <article class="panel kpi">
+              <span class="kpi-label">Parches activados</span>
+              <strong class="kpi-value" id="kpi-patches">—</strong>
+              <span class="kpi-sub">sobre el total analizado</span>
+            </article>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <article class="panel chart-card wide compare-card" id="compare-card">
+            <div class="panel-head">
+              <div>
+                <h3>Comparativa de zonas</h3>
+                <p class="chart-hint">A la izquierda, la imagen cargada. A la derecha, círculos solo sobre tierra firme según el score; el agua se excluye del marcado de minería.</p>
+              </div>
+              <button class="ghost-btn" id="download-annotated" type="button" disabled>
+                Descargar PNG
+              </button>
+            </div>
+
+            <div class="compare-grid">
+              <figure class="compare-frame">
+                <img id="compare-original" alt="Imagen satelital cargada, sin anotaciones" decoding="async" />
+                <figcaption>Imagen cargada</figcaption>
+              </figure>
+              <figure class="compare-frame">
+                <canvas id="compare-annotated" role="img" aria-label="Imagen anotada con círculos por zona"></canvas>
+                <figcaption>Imagen con zonas marcadas</figcaption>
+              </figure>
+            </div>
+
+            <ul class="zone-legend" aria-label="Zonas marcadas en la imagen">
+              <li>
+                <span class="zone-dot critico" aria-hidden="true"></span>
+                <span id="zone-label-critico">Crítico</span>
+                <strong id="zone-count-critico">0 parches</strong>
+              </li>
+              <li>
+                <span class="zone-dot precaucion" aria-hidden="true"></span>
+                <span id="zone-label-precaucion">Precaución</span>
+                <strong id="zone-count-precaucion">0 parches</strong>
+              </li>
+              <li>
+                <span class="zone-dot estable" aria-hidden="true"></span>
+                <span id="zone-label-estable">Sin problema · tierra</span>
+                <strong id="zone-count-estable">0 parches</strong>
+              </li>
+              <li>
+                <span class="zone-dot agua" aria-hidden="true"></span>
+                <span>Agua · sin marcado</span>
+                <strong id="zone-count-agua">0 parches</strong>
+              </li>
+            </ul>
+            <p class="chart-hint" id="compare-summary">Las zonas se calculan con el filtro INT8 local.</p>
+          </article>
+
+          <article class="panel chart-card wide">
+            <div class="panel-head">
+              <h3>Latencia por parche</h3>
+              <span class="chip" id="latency-chip">—</span>
+            </div>
+            <div class="chart-box"><canvas id="latency-chart"></canvas></div>
+          </article>
+
+          <article class="panel chart-card">
+            <div class="panel-head">
+              <h3>Mapa de scores 3D</h3>
+              <span class="chip" id="heatmap-chip">—</span>
+            </div>
+            <p class="chart-hint">La altura y el color representan el score. Pulsa un parche para ver su detalle.</p>
+            <div class="heatmap" id="heatmap"></div>
+            <div class="heatmap-legend">
+              <span>0.0</span>
+              <div class="gradient-bar"></div>
+              <span>1.0</span>
+            </div>
+          </article>
+
+          <article class="panel chart-card">
+            <div class="panel-head">
+              <h3>Consumo energético</h3>
+              <span class="chip" id="energy-chip">—</span>
+            </div>
+            <div class="chart-box"><canvas id="energy-chart"></canvas></div>
+          </article>
+
+          <article class="panel chart-card wide">
+            <div class="panel-head">
+              <h3>Score por parche</h3>
+              <span class="chip" id="score-chip">—</span>
+            </div>
+            <div class="chart-box"><canvas id="score-chart"></canvas></div>
+          </article>
+        </div>
+
+        <article class="panel report-card" id="report-card">
+          <div class="report-head">
+            <div>
+              <span class="eyebrow">Auditoría local · Minería ilegal</span>
+              <h3 id="report-title">Reporte PRO.AGENTE</h3>
+            </div>
+            <span class="report-status" id="report-status">—</span>
+          </div>
+          <div class="report-body" id="report-body"></div>
+        </article>
+
+        <footer class="meta-bar" id="meta-bar"></footer>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="patch-dialog" id="patch-dialog" aria-labelledby="patch-dialog-title" closedby="any">
+    <div class="patch-dialog-head">
+      <div>
+        <span class="eyebrow">Detalle del parche</span>
+        <h2 id="patch-dialog-title">Parche</h2>
+      </div>
+      <button class="icon-btn" id="patch-dialog-close" type="button" aria-label="Cerrar detalle" autofocus>×</button>
+    </div>
+    <div class="patch-dialog-body" id="patch-dialog-body"></div>
+    <form method="dialog">
+      <button class="ghost-btn" type="submit">Cerrar</button>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="alert" aria-atomic="true" hidden></div>
+
+  <dialog class="loading-overlay" id="loading" closedby="none" aria-labelledby="loading-title" hidden>
+    <div class="loading-card" role="status" aria-live="polite">
+      <div class="loading-spinner" aria-hidden="true"></div>
+      <strong id="loading-title">Procesando imagen</strong>
+      <span id="loading-text">Filtro INT8 en el borde…</span>
+    </div>
+  </dialog>
+
+  <script src="/static/vendor/chart.umd.min.js"></script>
+  <script src="/static/app.js?v=20261201-2"></script>
+</body>
+</html>

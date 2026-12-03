@@ -1,0 +1,71 @@
+{
+  "generado_utc": "2026-11-28T20:45:53+00:00",
+  "fuente": "bootstrap",
+  "usa_bootstrap": true,
+  "bootstrap_detalles": {
+    "synthetic_positives": 48
+  },
+  "data_dir": null,
+  "labels_csv": null,
+  "grid": {
+    "cols": 4,
+    "rows": 4
+  },
+  "parches_por_clase_rgb": {
+    "vegetacion": 26,
+    "suelo_desnudo": 54
+  },
+  "muestras_por_clase_antes_balance": {
+    "0": 168,
+    "1": 104
+  },
+  "muestras_train": 268,
+  "muestras_validacion": 68,
+  "fp32": {
+    "accuracy": 0.9853,
+    "precision": 0.9697,
+    "recall": 1.0,
+    "f1": 0.9846,
+    "confusion": {
+      "tn": 35,
+      "fp": 1,
+      "fn": 0,
+      "tp": 32
+    }
+  },
+  "int8": {
+    "accuracy": 0.9853,
+    "precision": 0.9697,
+    "recall": 1.0,
+    "f1": 0.9846,
+    "confusion": {
+      "tn": 35,
+      "fp": 1,
+      "fn": 0,
+      "tp": 32
+    }
+  },
+  "tamano_int8_kb": 2.75,
+  "umbral_sugerido": 0.6,
+  "f1_en_umbral_sugerido": 1.0,
+  "tiempo_entrenamiento_s": 1.42,
+  "backup": "/Users/fernandez/Downloads/Tarea 08/models/backups/20261128_154553",
+  "samples": {
+    "sample_satellite.png": {
+      "max_score": 0.3828,
+      "mean_score": 0.0403,
+      "sobre_umbral_0_55": 0
+    },
+    "sample_anomaly.png": {
+      "max_score": 0.9805,
+      "mean_score": 0.491,
+      "sobre_umbral_0_55": 8
+    }
+  },
+  "contrato": {
+    "features": 16,
+    "salida": "sigmoid",
+    "formato": "TFLite INT8 (entrada y salida int8)"
+  },
+  "advertencia": "Entrenamiento de demostración con datos sintéticos; no es un detector de minería ilegal validado."
+}
